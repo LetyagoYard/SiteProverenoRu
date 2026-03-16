@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Проверено.Ру - Авто с пробегом</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <div class="prof-btn">
+    <a href="profil.html">Профиль</a>
+  </div>
+  
+  <div class="cart-btn" onclick="openCart()">
+    Корзина (<span id="cart-count">0</span>)
+  </div>
+
+  <div id="site-header"></div>
+  <div id="toast"></div>
+
+  <div class="hero">
+    <div class="inner">
+      <div>
+        <h1>Авто с пробегом<br>в <span>Рязани</span></h1>
+        <p>Проверенные автомобили • Кредит от 8% • Гарантия 1 год</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num" id="hero-count">500+</div><div class="lbl">авто в наличии</div></div>
+        <div class="hero-stat"><div class="num">8%</div><div class="lbl">кредит от</div></div>
+        <div class="hero-stat"><div class="num">1 год</div><div class="lbl">гарантия</div></div>
+        <div class="hero-stat"><div class="num">12+</div><div class="lbl">лет на рынке</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <aside class="sidebar">
+      <div class="filter-block">
+        <div class="fb-title"> Поиск</div>
+        <div class="fb-body">
+          <div>
+            <label>Марка</label>
+            <select id="f-brand" onchange="applyFilter()">
+              <option value="">Все марки</option>
+              <option>BMW</option><option>Ford</option><option>Hyundai</option>
+              <option>Kia</option><option>Lada</option><option>Mercedes</option>
+              <option>Nissan</option><option>Tesla</option><option>Toyota</option>
+              <option>Volkswagen</option>
+            </select>
+          </div>
+          <div>
+            <label>Кузов</label>
+            <select id="f-body" onchange="applyFilter()">
+              <option value="">Любой</option>
+              <option>Седан</option><option>Кроссовер</option>
+              <option>Хэтчбек</option><option>Универсал</option>
+            </select>
+          </div><div>
+            <label>КПП</label>
+            <select id="f-trans" onchange="applyFilter()">
+              <option value="">Любая</option>
+              <option>Автомат</option><option>Механика</option><option>Вариатор</option>
+            </select>
+          </div>
+          <div>
+            <label>Топливо</label>
+            <select id="f-fuel" onchange="applyFilter()">
+              <option value="">Любое</option>
+              <option>Бензин</option><option>Дизель</option><option>Электро</option>
+            </select>
+          </div>
+          <div>
+            <label>Год от - до</label>
+            <div class="price-row">
+              <input type="number" id="f-year-from" placeholder="2015" oninput="applyFilter()"/>
+              <input type="number" id="f-year-to" placeholder="2024" oninput="applyFilter()"/>
+            </div>
+          </div>
+          <div>
+            <label>Цена, ₽ от — до</label>
+            <div class="price-row">
+              <input type="number" id="f-price-from" placeholder="500 000" oninput="applyFilter()"/>
+              <input type="number" id="f-price-to" placeholder="6 000 000" oninput="applyFilter()"/>
+            </div>
+          </div>
+          <button class="btn-reset" onclick="resetFilter()">↺ Сбросить фильтры</button>
+        </div>
+      </div>
+      
+      <div class="filter-block">
+        <div class="fb-title">Подать объявление</div>
+        <div class="fb-body">
+          <p style="font-size:12px;color:#888;line-height:1.6">
+            Хотите продать свой автомобиль? Разместите объявление бесплатно!
+          </p>
+          <button class="btn-filter" onclick="location.href='newcar.html'">+ Разместить</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <div class="fb-title"> Кредит от 8%</div>
+        <div class="fb-body">
+          <p style="font-size:12px;color:#888;line-height:1.6">Первый взнос от 0%<br>Срок до 8 лет<br>Решение за 15 минут</p>
+          <button class="btn-filter" style="background:#1c1c1c" onclick="showToast('Позвоните нам: +7 (499) 213-12-14')">Рассчитать кредит</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <div class="catalog-header">
+        <div>
+          <h2>Автомобили с пробегом <span class="count" id="result-count"></span></h2>
+        </div>
+        <div class="sort-bar">
+          <label>Сортировка:</label>
+          <select id="f-sort" onchange="applyFilter()">
+            <option value="">По умолчанию</option>
+            <option value="price-asc">Цена ↑</option>
+            <option value="price-desc">Цена ↓</option>
+            <option value="year-desc">Год ↓ новее</option>
+            <option value="year-asc">Год ↑ старше</option>
+            <option value="mileage-asc">Пробег ↑</option>
+          </select>
+        </div>
+      </div>
+      <div id="cars-list" class="cars-list"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <h4>Проверено.Ру</h4>
+        <a href="#">Авто с пробегом</a>
+        <a href="#">Новые авто</a>
+        <a href="#">Автокредит</a>
+        <a href="#">О компании</a>
+      </div>
+      <div>
+        <h4>Покупателям</h4>
+        <a href="#">Как купить в кредит</a>
+        <a href="#">Трейд-ин</a>
+        <a href="#">Проверка авто</a>
+        <a href="#">Гарантия</a>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <p> Варшавское шоссе, д. 91</p>
+        <p>м. Варшавская, выход №3</p>
+        <p style="color:#fff;margin-top:6px">+7 (499) 321-12-12</p>
+        <p>+7 (800) 333-33-33</p>
+        <p style="margin-top:6px">Пн–Вс: 9:00–21:00</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2024 Проверено.Ру. Сайт носит информационный характер и не является публичной офертой.
+    </div>
+  </footer>
+  <div id="cart-modal" class="cart-modal">
+    <div class="cart-box">
+      <h2>Корзина</h2>
+      <div id="cart-items"></div><button onclick="closeCart()" style="margin-top: 15px; width: 100%; padding: 10px;">Закрыть</button>
+    </div>
+  </div>
+  <script>
+    if (typeof getCars !== 'function') {
+        function getCars() {
+            return [
+                {id: 1, brand: "BMW", model: "X5", year: 2020, body: "Кроссовер", fuel: "Бензин", trans: "Автомат", mileage: 45000, price: 5500000, img: "https://via.placeholder.com/300"},
+                {id: 2, brand: "Toyota", model: "Camry", year: 2019, body: "Седан", fuel: "Бензин", trans: "Автомат", mileage: 60000, price: 2800000, img: "https://via.placeholder.com/300"},
+                {id: 3, brand: "Kia", model: "Rio", year: 2021, body: "Седан", fuel: "Бензин", trans: "Автомат", mileage: 30000, price: 1500000, img: "https://via.placeholder.com/300"}
+            ];
+        }
+    }
+  </script>
+
+  <script src="data.js"></script>
+  <script>
+    let cart = JSON.parse(localStorage.getItem("cart")) || []
+let favorites = JSON.parse(localStorage.getItem("favorites")) || []
+function toggleFavorite(id){
+  let favs = JSON.parse(localStorage.getItem('al_favs') || '[]');
+  
+  if(favs.includes(id)){
+    favs = favs.filter(favId => favId !== id);
+    showToast("Удалено из избранного");
+  } else {
+    favs.push(id);
+    showToast("Добавлено в избранное");
+  }
+  
+  localStorage.setItem('al_favs', JSON.stringify(favs));
+  applyFilter();
+}
+  applyFilter()
+renderCars(getCars())
+updateCartCount()
+
+    function renderCars(list){
+  const container = document.getElementById("cars-list")
+  container.innerHTML = ""
+
+  list.forEach(car => {
+    const isFav = favorites.some(f => f.id == car.id)
+    
+    container.innerHTML += `
+      <div class="car-card" onclick="openCar(${car.id})">
+        <button class="fav-btn-card ${isFav ? 'active' : ''}" 
+onclick="event.stopPropagation(); toggleFavorite(${car.id})" 
+title="${isFav ? 'Удалить из избранного' : 'Добавить в избранное'}">
+${isFav ? "♥" : "♡"}
+</button>
+        <img src="${car.img}" alt="${car.brand} ${car.model}">
+        <div class="car-info">
+          <h3>${car.brand} ${car.model}</h3>
+          <p>${car.year} • ${car.body} • ${car.fuel}</p>
+          <p>КПП: ${car.trans}</p>
+          <p>Пробег: ${car.mileage.toLocaleString()} км</p>
+          <div class="car-price">${car.price.toLocaleString()} ₽</div>
+          <button class="btn-filter" onclick="addToCart(${car.id})">
+            Добавить в корзину
+          </button>
+        </div>
+      </div>
+    `
+  })
+
+  document.getElementById("result-count").innerText = "(" + list.length + ")"
+}
+      
+
+      document.getElementById("result-count").innerText = "(" + list.length + ")"
+    
+
+    function applyFilter(){
+      let brand = document.getElementById("f-brand").value
+      let body = document.getElementById("f-body").value
+      let trans = document.getElementById("f-trans").value
+      let fuel = document.getElementById("f-fuel").value
+      let yearFrom = document.getElementById("f-year-from").value
+      let yearTo = document.getElementById("f-year-to").value
+      let priceFrom = document.getElementById("f-price-from").value
+      let priceTo = document.getElementById("f-price-to").value
+      let sort = document.getElementById("f-sort").value
+
+      let filtered = getCars().filter(car => {
+        return (!brand || car.brand == brand)
+        && (!body || car.body == body)
+        && (!trans || car.trans == trans)
+        && (!fuel || car.fuel == fuel)
+        && (!yearFrom || car.year >= yearFrom)
+        && (!yearTo || car.year <= yearTo)
+        && (!priceFrom || car.price >= priceFrom)
+        && (!priceTo || car.price <= priceTo)
+      })
+
+      if(sort == "price-asc") filtered.sort((a,b) => a.price - b.price)
+      if(sort == "price-desc") filtered.sort((a,b) => b.price - a.price)
+      if(sort == "year-desc") filtered.sort((a,b) => b.year - a.year)
+      if(sort == "year-asc") filtered.sort((a,b) => a.year - b.year)
+      if(sort == "mileage-asc") filtered.sort((a,b) => a.mileage - b.mileage)
+
+      renderCars(filtered)
+    }
+
+    function resetFilter(){
+      document.querySelectorAll("select,input").forEach(el => el.value = "")
+      applyFilter()
+    }
+
+    function addToCart(id){
+      let cars = getCars()
+      let car = cars.find(c => c.id == id)
+
+      if(car) {
+        cart.push(car)
+        localStorage.setItem("cart", JSON.stringify(cart))
+        updateCartCount()
+        showToast("Авто добавлено в корзину")
+      }
+    }
+
+    function updateCartCount(){
+      document.getElementById("cart-count").innerText = cart.length
+    }
+    function openCart(){
+      let box = document.getElementById("cart-items")
+      box.innerHTML = ""
+
+      if(cart.length === 0){
+        box.innerHTML = "<p>Корзина пуста</p>"
+      } else {
+        cart.forEach((car, index) => {
+          box.innerHTML += `
+            <div class="cart-item">
+              <div>
+                <b>${car.brand} ${car.model}</b><br>
+                ${car.price.toLocaleString()} ₽
+              </div>
+              <button class="cart-remove" onclick="removeFromCart(${index})">
+                Удалить
+              </button>
+            </div>
+          `
+        })
+      }
+
+      document.getElementById("cart-modal").style.display = "flex"
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      updateCartCount();
+      openCart();
+    }
+
+    function closeCart(){
+      document.getElementById("cart-modal").style.display = "none"
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.style.position = "fixed";
+        toast.style.bottom = "20px";
+        toast.style.left = "50%";
+        toast.style.transform = "translateX(-50%)";
+        toast.style.background = "#333";
+        toast.style.color = "#fff";
+        toast.style.padding = "10px 20px";
+        toast.style.borderRadius = "5px";
+        toast.style.zIndex = "2000";
+        setTimeout(() => { toast.innerText = ""; }, 3000);
+    }
+    renderCars(getCars())
+    updateCartCount()
+    function openCar(id){
+
+const cars = getCars()
+
+const car = cars.find(c => c.id === id)
+
+const modal = document.getElementById("car-modal")
+
+const el = document.getElementById("modal-car")
+
+el.innerHTML = `
+
+<h2>${car.brand} ${car.model}</h2>
+
+<img src="${car.img}" style="width:100%;border-radius:10px">
+
+<p>Год: ${car.year}</p>
+
+<p>Пробег: ${car.mileage.toLocaleString()} км</p>
+
+<p>Топливо: ${car.fuel}</p>
+
+<p>КПП: ${car.trans}</p>
+
+<h3>${car.price.toLocaleString()} ₽</h3>
+
+<button onclick="addToCart(${car.id})">
+В корзину
+</button>
+
+`
+
+modal.style.display = "flex"
+
+}
+function closeModal(){
+
+document.getElementById("car-modal").style.display="none"
+
+}
+
+
+  </script>
+  <div id="car-modal" class="modal">
+<div class="modal-content">
+<span class="modal-close" onclick="closeModal()">✕</span>
+<div id="modal-car"></div>
+</div>
+
+</div>
+</body>
+</html>

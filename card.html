@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Карточка автомобиля</title>
+
+<link rel="stylesheet" href="styles.css">
+
+<style>
+
+.product{
+display:flex;
+gap:40px;
+flex-wrap:wrap;
+margin-top:30px;
+}
+
+.product-img{
+flex:1;
+}
+
+.product-img img{
+width:100%;
+border-radius:12px;
+}
+
+.product-info{
+flex:1;
+}
+
+.price{
+font-size:28px;
+font-weight:700;
+color:var(--red);
+margin:10px 0;
+}
+
+.specs{
+margin-top:20px;
+line-height:1.8;
+}
+
+.specs span{
+display:block;
+}
+
+.actions{
+margin-top:20px;
+display:flex;
+gap:10px;
+}
+
+.btn{
+padding:12px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.btn-buy{
+background:var(--red);
+color:white;
+}
+
+.btn-back{
+background:#eee;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="site-header"></div>
+<div id="toast"></div>
+
+<div class="page-inner">
+
+<div id="car"></div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="nav.js"></script>
+
+<script>
+
+renderHeader()
+
+// получаем id из ссылки
+const params = new URLSearchParams(location.search)
+
+const id = Number(params.get("id"))
+
+// получаем список машин
+const cars = getCars()
+
+// ищем нужную машину
+const car = cars.find(c => c.id === id)
+
+const el = document.getElementById("car")
+
+if(!car){
+
+el.innerHTML = "<h2>Автомобиль не найден</h2>"
+
+}else{
+
+el.innerHTML = `
+
+<div class="product">
+
+<div class="product-img">
+<img src="${car.img}">
+</div>
+
+<div class="product-info">
+
+<h1>${car.brand} ${car.model}</h1>
+
+<div class="price">${formatPrice(car.price)}</div>
+
+<div class="specs">
+
+<span>Год: ${car.year}</span>
+<span>Топливо: ${car.fuel}</span>
+<span>КПП: ${car.trans}</span>
+<span>Пробег: ${car.mileage.toLocaleString()} км</span>
+<span>Цвет: ${car.color || "-"}</span>
+
+</div>
+
+<div class="actions">
+
+<button class="btn btn-buy" onclick="addToCart(${car.id})">
+Добавить в заявки
+</button>
+
+<button class="btn btn-back" onclick="location.href='index.html'">
+Назад
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+`
+
+}
+
+function addToCart(id){
+
+let cart = getCart()
+
+if(!cart.includes(id)){
+
+cart.push(id)
+
+saveCart(cart)
+
+showToast("Добавлено в заявки")
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

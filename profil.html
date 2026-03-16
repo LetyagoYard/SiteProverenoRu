@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профиль покупателя</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="inner">
+    <div>
+      <h1>Личный кабинет</h1>
+      <p>Управляйте своими объявлениями и избранными автомобилями</p>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+<aside class="sidebar">
+
+  <div class="filter-block">
+    <div class="fb-title">Профиль</div>
+
+    <div class="fb-body profile-info">
+      <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-avatar">
+
+      <h3 id="profile-name">Имя Фамилия</h3>
+      <p class="profile-contact" id="profile-email">Email</p>
+      <p class="profile-contact" id="profile-phone">Телефон</p>
+
+      <button class="btn-filter" id="edit-btn">Редактировать</button>
+      <button class="btn-filter" id="logout-btn" style="margin-top:10px;">Выйти</button>
+    </div>
+  </div>
+
+  <div class="filter-block">
+    <div class="fb-title">Меню</div>
+
+    <div class="fb-body">
+      <button class="btn-menu">Мои объявления</button>
+      <button class="btn-menu">Избранные авто</button>
+      <button class="btn-menu">История просмотров</button>
+      <button class="btn-menu">Настройки</button>
+    </div>
+  </div>
+
+</aside>
+
+<div class="main-content">
+
+  <div class="catalog-header">
+    <h2>Избранные автомобили</h2>
+  </div>
+
+  <div class="cars-list" id="fav-cars">
+  </div>
+
+</div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>Проверено.Ру</h4>
+      <a href="#">Авто с пробегом</a>
+      <a href="#">Новые авто</a>
+      <a href="#">Автокредит</a>
+      <a href="#">О компании</a>
+    </div>
+
+    <div>
+      <h4>Покупателям</h4>
+      <a href="#">Как купить в кредит</a>
+      <a href="#">Трейд-ин</a>
+      <a href="#">Проверка авто</a>
+      <a href="#">Гарантия</a>
+    </div>
+
+    <div>
+      <h4>Контакты</h4>
+      <p>Варшавское шоссе, д. 91</p>
+      <p>+7 (800) 333-33-33</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    © 2024 Проверено.Ру
+  </div>
+</footer>
+
+<script>
+  fetch('header.html')
+    .then(r => r.text())
+    .then(html => document.getElementById('site-header').innerHTML = html)
+    .catch(() => console.log('Header не загружен'));
+
+  const user = JSON.parse(localStorage.getItem('al_user') || 'null');
+  if (!user) {
+    location.href = 'login.html';
+  } else {
+    document.getElementById('profile-name').textContent = user.name + (user.surname ? ' ' + user.surname : '');
+    document.getElementById('profile-email').textContent = user.email;
+    document.getElementById('profile-phone').textContent = user.phone;
+  }
+
+  document.getElementById('edit-btn').addEventListener('click', function() {
+    alert('Функция редактирования пока не реализована');
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', function() {
+    localStorage.removeItem('al_user');
+    location.href = 'index.html';
+  });
+
+  const cars = [
+    {id: 1, brand:"BMW", model:"3 Series", body:"Седан", trans:"Автомат", fuel:"Бензин", year:2019, price:1500000, mileage:60000, img:"img/img1.jfif"},
+    {id: 2, brand:"Toyota", model:"Camry", body:"Седан", trans:"Автомат", fuel:"Бензин", year:2020, price:1800000, mileage:40000, img:"img/img2.jfif"},
+    {id: 3, brand:"Kia", model:"Sportage", body:"Кроссовер", trans:"Автомат", fuel:"Бензин", year:2018, price:1350000, mileage:75000, img:"img/img3.jfif"},
+    {id: 4, brand:"Mercedes", model:"C200", body:"Седан", trans:"Автомат", fuel:"Бензин", year:2021, price:2600000, mileage:25000, img:"img/img4.jfif"},
+    {id: 5, brand:"Hyundai", model:"Solaris", body:"Седан", trans:"Механика", fuel:"Бензин", year:2017, price:850000, mileage:90000, img:"img/img5.jfif"}
+  ];
+
+  const favCarsContainer = document.getElementById('fav-cars');
+  const favIds = JSON.parse(localStorage.getItem('al_favs') || '[]');
+
+  if (favIds.length === 0) {
+    favCarsContainer.innerHTML = `
+      <div style="text-align:center; padding:40px; color:#666;">
+        <div style="font-size:48px; margin-bottom:15px;">♡</div>
+        <p>У вас пока нет избранных автомобилей</p>
+        <a href="index.html" class="btn-filter" style="display:inline-block; margin-top:15px; text-decoration:none;">
+          Перейти в каталог
+        </a>
+      </div>
+    `;
+  } else {
+    favIds.forEach(id => {
+      const car = cars.find(c => c.id === id);
+      if (car) {
+        const card = document.createElement('div');
+        card.className = 'car-card';
+        card.innerHTML = `
+          <button class="fav-remove-btn" onclick="removeFromFavorites(${car.id})" title="Удалить из избранного">✕</button>
+          <img src="${car.img}" alt="${car.brand} ${car.model}" onerror="this.src='https://via.placeholder.com/300x200?text=Нет+фото'">
+          <div class="car-info">
+            <h3>${car.brand} ${car.model}</h3>
+            <p>${car.year} • ${car.body} • ${car.fuel} • ${car.trans}</p>
+            <p>Пробег: ${car.mileage.toLocaleString('ru')} км</p>
+            <div class="car-price">${car.price.toLocaleString('ru')} ₽</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-filter" onclick="alert('Подробнее о ${car.brand} ${car.model}')">
+                Подробнее
+              </button>
+              <button class="btn-filter" style="background:#fff; color:#d93025; border:2px solid #d93025;" 
+                      onclick="addToCart(${car.id})">
+                В корзину
+              </button>
+            </div>
+          </div>
+        `;
+        favCarsContainer.appendChild(card);
+      }
+    });
+  }
+
+  function removeFromFavorites(id) {
+    if(confirm('Удалить этот автомобиль из избранного?')) {
+      let favs = JSON.parse(localStorage.getItem('al_favs') || '[]');
+      favs = favs.filter(favId => favId !== id);
+      localStorage.setItem('al_favs', JSON.stringify(favs));
+      
+      const card = event.target.closest('.car-card');
+      if(card) {
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          card.remove();
+          if(document.querySelectorAll('.car-card').length === 0) {
+            favCarsContainer.innerHTML = `
+              <div style="text-align:center; padding:40px; color:#666;">
+                <div style="font-size:48px; margin-bottom:15px;">♡</div>
+                <p>У вас пока нет избранных автомобилей</p>
+                <a href="index.html" class="btn-filter" style="display:inline-block; margin-top:15px; text-decoration:none;">
+                  Перейти в каталог
+                </a>
+              </div>
+            `;
+          }
+        }, 200);
+      }
+    }
+  }
+
+  function addToCart(id) {
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const car = cars.find(c => c.id === id);
+    if(car && !cart.some(c => c.id === id)) {
+      cart.push(car);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert('✅ Добавлено в корзину');
+    } else if(cart.some(c => c.id === id)) {
+      alert('Этот автомобиль уже в корзине');
+    }
+  }
+</script>
+
+</body>
+</html>

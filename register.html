@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Проверено.Ру - Регистрация</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    .error { color: red; font-size: 13px; margin-top: 3px; display: none; }
+    .form-group { margin-bottom: 15px; }
+  </style>
+</head>
+<body class="auth-page">
+  <div id="toast"></div>
+  <div class="auth-header">
+    <a href="index.html" class="logo-block">
+      <span class="logo-top">Проверено.Ру</span>
+      <span class="logo-sub">Варшавка, 91, Москва</span>
+    </a>
+  </div>
+
+  <div class="form-box">
+    <h2>Регистрация</h2>
+    <p class="sub">Создайте аккаунт для удобного поиска авто</p>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Имя *</label>
+        <input type="text" id="name" placeholder="Иван"/>
+        <div class="error" id="name-error">Имя должно содержать только буквы</div>
+      </div>
+      <div class="form-group">
+        <label>Фамилия</label>
+        <input type="text" id="surname" placeholder="Иванов"/>
+        <div class="error" id="surname-error">Фамилия должна содержать только буквы</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Телефон *</label>
+      <input type="tel" id="phone" placeholder="+7 (999) 000-00-00"/>
+      <div class="error" id="phone-error">Введите телефон в формате +7 (999) 000-00-00</div>
+    </div>
+    <div class="form-group">
+      <label>Email *</label>
+      <input type="email" id="email" placeholder="example@mail.ru"/>
+      <div class="error" id="email-error">Введите корректный Email</div>
+    </div>
+    <div class="form-group">
+      <label>Пароль * (минимум 6 символов)</label>
+      <input type="password" id="pass" placeholder="••••••••"/>
+      <div class="error" id="pass-error">Пароль должен быть минимум 6 символов</div>
+    </div>
+
+    <button class="btn-submit" onclick="register()">Зарегистрироваться</button>
+    <button class="link-btn" onclick="location.href='login.html'">Уже есть аккаунт</button>
+  </div>
+
+  <script>
+    function showError(id, message) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = message;
+        el.style.display = 'block';
+      }
+    }
+
+    function hideErrors() {
+      const errors = document.querySelectorAll('.error');
+      errors.forEach(e => e.style.display = 'none');
+    }
+
+    function register() {
+      hideErrors();
+
+      const name    = document.getElementById('name').value.trim();
+      const surname = document.getElementById('surname').value.trim();
+      const phone   = document.getElementById('phone').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const pass    = document.getElementById('pass').value.trim();
+
+      let valid = true;
+
+      if (!name) { showError('name-error', 'Введите имя'); valid = false; }
+      else if (!/^[а-яА-ЯёЁa-zA-Z]+$/.test(name)) { showError('name-error', 'Имя должно содержать только буквы'); valid = false; }
+
+      if (surname && !/^[а-яА-ЯёЁa-zA-Z]+$/.test(surname)) { showError('surname-error', 'Фамилия должна содержать только буквы'); valid = false; }
+
+      if (!phone) { showError('phone-error', 'Введите телефон'); valid = false; }
+      else if (!/^\+7\s\(\d{3}\)\s\d{3}-\d{2}-\d{2}$/.test(phone)) { showError('phone-error', 'Телефон должен быть в формате +7 (999) 000-00-00'); valid = false; }
+
+      if (!email) { showError('email-error', 'Введите Email'); valid = false; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('email-error', 'Введите корректный Email'); valid = false; }
+
+      if (!pass) { showError('pass-error', 'Введите пароль'); valid = false; }
+      else if (pass.length < 6) { showError('pass-error', 'Пароль должен быть минимум 6 символов'); valid = false; }
+
+      if (!valid) return;
+      let users = JSON.parse(localStorage.getItem('al_users') || '[]');
+      if (users.find(u => u.email === email)) {
+        alert('Пользователь с таким Email уже существует');
+        return;
+      }
+
+      const newUser = { name, surname, phone, email, password: pass };
+      users.push(newUser);
+      localStorage.setItem('al_users', JSON.stringify(users));
+
+      alert('Регистрация прошла успешно!');
+      location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>
